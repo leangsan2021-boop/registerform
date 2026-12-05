@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Registration – Winter Term</title>
+<style>
+:root{--bg:#0f3b2a;--bg2:#165b3d;--card:#fffaf0;--ink:#1d2a22;--muted:#5d6b61;--line:#c9d3c4;--accent:#1c6b43;--red:#b01e2e;--gold:#d9a521;--err:#b3261e;--ok:#1b7a43;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06180f;--bg2:#0d3322;--card:#12281d;--ink:#f3efe3;--muted:#a9bcae;--line:#2f5a43;--accent:#5fd08f;--red:#e0475a;--gold:#f0c24b;--err:#ff8a80;--ok:#6fd49a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#06180f;--bg2:#0d3322;--card:#12281d;--ink:#f3efe3;--muted:#a9bcae;--line:#2f5a43;--accent:#5fd08f;--red:#e0475a;--gold:#f0c24b;--err:#ff8a80;--ok:#6fd49a;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg);transition:background-color .45s ease}
+body{margin:0;color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;min-height:100vh;overflow-x:hidden;
+background:radial-gradient(ellipse at 50% 0%,var(--bg2),var(--bg) 70%) fixed;transition:color .4s ease}
+body::before{content:"";position:fixed;z-index:0;inset:-18%;pointer-events:none;opacity:.55;background:radial-gradient(ellipse at 28% 28%,color-mix(in srgb,var(--gold) 20%,transparent),transparent 40%),radial-gradient(ellipse at 76% 72%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 42%);animation:ambientTheme 18s ease-in-out infinite alternate}
+@keyframes ambientTheme{from{transform:translate3d(-1.5%,-1%,0) scale(1)}to{transform:translate3d(1.5%,1%,0) scale(1.08)}}
+body.theme-transition::after{content:"";position:fixed;z-index:15;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,rgba(217,165,33,.2),transparent 72%);animation:themeSweep .7s ease-out both}
+@keyframes themeSweep{0%{opacity:0;transform:scale(.85)}35%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+html[lang="km"] body{font-family:"Khmer OS Battambang","Khmer OS System",sans-serif}
+html[lang="km"] h1,html[lang="km"] h2,html[lang="km"] .greet,html[lang="km"] .countdown-title{font-family:"Khmer OS Battambang","Khmer OS System",sans-serif}
+main{position:relative;z-index:2;width:100%;max-width:1160px;margin:0 auto;padding:32px 24px 24px}
+.card{position:relative;background:var(--card);border:1.5px solid var(--gold);border-radius:14px;padding:38px 36px 32px;box-shadow:0 24px 56px -20px rgba(0,0,0,.58);animation:cardIn .8s cubic-bezier(.2,.8,.2,1) both;transition:background-color .4s ease,color .4s ease,border-color .4s ease,box-shadow .4s ease}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;border-radius:12px 12px 0 0;background:linear-gradient(90deg,var(--red),var(--gold),var(--accent),var(--gold),var(--red));background-size:200% 100%;animation:stripe 12s linear infinite}
+@keyframes stripe{to{background-position:200% 0}}
+h1{margin:0 0 7px;font:700 clamp(1.7rem,2.4vw,2rem)/1.2 Georgia,"Times New Roman",serif;color:var(--red)}
+.sub{max-width:70ch;margin:0 0 26px;color:var(--muted)}
+.season-badge{display:inline-flex;align-items:center;gap:7px;margin:2px 0 10px;padding:4px 10px;border:1px solid var(--gold);border-radius:999px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--accent);font-size:.75rem;font-weight:700;letter-spacing:.04em}
+.season-icon{display:inline-block;transform-origin:50% 20%;animation:ornamentRock 3.4s ease-in-out infinite}
+@keyframes ornamentRock{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-2px)}}
+
+/* string lights */
+.lights{position:absolute;z-index:3;top:0;left:0;right:0;height:46px;display:flex;justify-content:space-around;padding:0 4px;pointer-events:none;
+background:radial-gradient(60% 14px at 50% 0,transparent 0,transparent 100%)}
+.lights i{position:relative;display:block;width:13px;height:18px;margin-top:6px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:twinkle 2.2s ease-in-out infinite;animation-delay:var(--d)}
+.lights i::before{content:"";position:absolute;left:3px;top:-6px;width:8px;height:7px;background:#3b3b3b;border-radius:2px}
+.lights i:nth-child(odd){margin-top:12px}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.88)}}
+.wire{position:absolute;z-index:2;top:8px;left:0;right:0;height:14px;border-top:2px solid #2d2d2d;border-radius:50%/100% 100% 0 0;opacity:.6;pointer-events:none}
+
+/* snow */
+.snow{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.snow span{position:absolute;top:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--snow-color,#fff);opacity:var(--o);animation:fall var(--t) linear infinite,sway var(--w) ease-in-out infinite alternate;animation-delay:var(--dl),var(--dl)}
+@keyframes fall{to{top:105vh}}
+@keyframes sway{from{margin-left:-24px}to{margin-left:24px}}
+
+/* ornament */
+.star{position:absolute;right:20px;top:34px;font-size:1.7rem;color:var(--gold);animation:spin 6s ease-in-out infinite;transform-origin:center;text-shadow:0 0 10px var(--gold)}
+@keyframes spin{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(12deg) scale(1.2)}}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin-bottom:18px}
+label,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
+.hint{font-weight:400;color:var(--muted);font-size:.85rem}
+input[type=text],input[type=email],select{width:100%;padding:11px 14px;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px}
+input:focus,select:focus,.subj input:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--gold) 60%,transparent);outline-offset:1px;border-color:var(--accent)}
+.invalid{border-color:var(--err)!important}.valid{border-color:var(--ok)!important}
+.msg{min-height:1.2em;margin:4px 0 0;font-size:.85rem;color:var(--err)}
+fieldset{border:0;margin:0 0 18px;padding:0}
+.subj{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.subj label{display:flex;align-items:center;gap:8px;font-weight:400;margin:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;transition:transform .2s,border-color .2s,background-color .2s}
+.subj label:hover{transform:translateY(-2px);border-color:var(--gold)}
+.subj label:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);animation:chip .35s ease}
+@keyframes chip{50%{transform:scale(1.05)}}
+.subj input{accent-color:var(--accent);width:18px;height:18px}
+
+.field,fieldset{animation:cardIn .6s both}
+.row .field:nth-child(1){animation-delay:.3s}.row .field:nth-child(2){animation-delay:.38s}
+form>.field:nth-of-type(2){animation-delay:.46s}form>.field:nth-of-type(3){animation-delay:.54s}
+form>.field:nth-of-type(4){animation-delay:.62s}fieldset{animation-delay:.7s}
+input[type=text],input[type=email],select{transition:border-color .25s,box-shadow .25s,transform .25s;background-repeat:no-repeat;background-position:right 12px center;background-size:18px}
+input:hover,select:hover{transform:translateY(-1px)}
+input:focus,select:focus{transform:translateY(-2px);box-shadow:0 8px 18px -10px var(--accent)}
+input.valid{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b7a43' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E");animation:pop .4s ease}
+@keyframes pop{0%{background-size:0}60%{background-size:24px}100%{background-size:18px}}
+.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.msg:not(:empty){animation:slideErr .3s ease both}
+@keyframes slideErr{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+button{position:relative;overflow:hidden;font:inherit;font-weight:600;padding:11px 22px;border-radius:8px;border:0;cursor:pointer;transition:transform .2s,box-shadow .2s,filter .2s}
+.go{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;border:2px solid var(--gold)}
+.go::before{content:"\1F381";font-size:1rem}
+.go:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 10px 20px -8px var(--red)}
+.reset{background:transparent;color:var(--muted);border:1.5px solid var(--line);margin-left:0}
+.reset:hover{border-color:var(--accent);color:var(--accent)}
+.go:active,.reset:active{transform:scale(.96)}
+.form-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:4px}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .6s linear;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+
+.done{display:none;position:relative;margin-top:22px;padding:18px;border:1px solid var(--ok);border-radius:10px;background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.done h2{margin:0 0 8px;font-size:1.1rem;color:var(--ok)}
+.done h2::before{content:"\1F381";display:inline-block;margin-right:8px;animation:bounce 1s ease-in-out 3}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px) rotate(-10deg)}}
+.done dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}.done dt{color:var(--muted)}.done dd{margin:0;word-break:break-word}
+.done.show{animation:successIn .6s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes successIn{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:none}}
+.done dl>*{animation:cardIn .5s both}
+.done dl>*:nth-child(1),.done dl>*:nth-child(2){animation-delay:.1s}.done dl>*:nth-child(3),.done dl>*:nth-child(4){animation-delay:.2s}
+.done dl>*:nth-child(5),.done dl>*:nth-child(6){animation-delay:.3s}.done dl>*:nth-child(7),.done dl>*:nth-child(8){animation-delay:.4s}
+.done dl>*:nth-child(9),.done dl>*:nth-child(10){animation-delay:.5s}.done dl>*:nth-child(11),.done dl>*:nth-child(12){animation-delay:.6s}
+.pop{position:fixed;z-index:5;pointer-events:none;font-size:1.3rem;animation:burst 1.2s ease-out forwards}
+@keyframes burst{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(220deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  .snow{display:none}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+/* ---------- Top bar, panels ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;color:#fff;animation:cardIn .6s both}
+.identity{display:flex;align-items:center;gap:18px;min-width:0}
+.brand{position:relative;display:flex;align-items:center;flex:none;overflow:hidden;border-radius:4px;animation:brandEntrance .8s cubic-bezier(.2,.8,.2,1) both}
+.brand img{display:block;width:156px;height:auto;transform-origin:center;animation:logoMotion 4s ease-in-out .8s infinite;transition:filter .3s ease}
+.brand::after{content:"";position:absolute;top:-35%;bottom:-35%;left:-55%;width:32%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.62),transparent);transform:skewX(-20deg);animation:logoShine 8s ease-in-out 1.5s infinite}
+.brand:hover img{filter:drop-shadow(0 3px 7px rgba(217,165,33,.65))}
+@keyframes brandEntrance{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes logoMotion{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.015)}}
+@keyframes logoShine{0%,72%{transform:translateX(0) skewX(-20deg);opacity:0}78%{opacity:.9}100%{transform:translateX(480%) skewX(-20deg);opacity:0}}
+.owner{min-width:0;border-left:1px solid rgba(255,255,255,.4);padding-left:14px;display:flex;flex-direction:column;line-height:1.35}
+.owner strong{font-size:.82rem;letter-spacing:.04em}
+.owner span{font-size:.78rem;color:rgba(255,255,255,.82)}
+.greet{margin:0;font:700 1.15rem/1.2 Georgia,"Times New Roman",serif;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.owner .greet{margin-top:3px;font-size:.82rem}
+.tools{display:flex;gap:8px;flex:none}
+.ib{width:44px;height:44px;padding:0;border-radius:50%;font-size:1.3rem;line-height:1;background:rgba(255,255,255,.12);border:2px solid var(--gold);color:#fff;backdrop-filter:blur(4px)}
+.ib:hover{background:rgba(255,255,255,.25);transform:translateY(-2px)}
+#b-lang{font-size:1.15rem}
+.lang-code{position:absolute;right:-2px;bottom:-2px;border-radius:8px;padding:1px 4px;background:var(--gold);color:#173b2a;font-size:.55rem;font-weight:800;line-height:1.3}
+#b-prof{background:var(--red)}
+.playing #b-music{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(217,165,33,.0),0 0 16px 4px var(--gold)}}
+.countdown{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding:11px 15px;border:1px solid rgba(217,165,33,.75);border-radius:8px;background:rgba(0,0,0,.17);color:#fff;transition:background-color .4s ease,border-color .4s ease}
+.countdown-label{display:flex;flex-direction:column;gap:3px}
+.countdown-title{font:700 1rem Georgia,"Times New Roman",serif}
+.countdown-date{font-size:.72rem;color:rgba(255,255,255,.78)}
+.countdown-time{display:flex;align-items:center;gap:6px}
+.countdown-unit{min-width:38px;text-align:center}
+.countdown-unit b{display:block;font-size:1.15rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.countdown-unit small{font-size:.62rem;color:rgba(255,255,255,.78)}
+.countdown-sep{font-weight:700;color:var(--gold)}
+@media(max-width:540px){
+  .top{align-items:flex-start;gap:10px}
+  .identity{gap:10px}
+  .brand img{width:140px}
+  .owner{padding-left:9px}
+  .owner strong{font-size:.7rem}
+  .owner span{font-size:.68rem}
+  .tools{gap:5px}
+  .ib{width:38px;height:38px;font-size:1.1rem}
+  .countdown{padding:10px 11px}
+  .countdown-title{font-size:.88rem}
+  .countdown-date{font-size:.65rem}
+  .countdown-time{gap:3px}
+  .countdown-unit{min-width:31px}
+  .countdown-unit b{font-size:1rem}
+  .countdown-unit small{font-size:.55rem}
+}
+.panel{position:fixed;z-index:20;top:calc(env(safe-area-inset-top,0px) + 100px);right:12px;width:min(350px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow:auto;display:none;background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:10px;padding:16px;box-shadow:0 24px 50px -12px rgba(0,0,0,.7);transition:background-color .4s ease,color .4s ease,border-color .4s ease}
+.panel.open{display:block;animation:cardIn .3s both}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ph h2{margin:0;font:700 1.15rem Georgia,serif;color:var(--red)}
+.panel button{padding:8px 12px}
+.x{background:transparent;color:var(--muted);font-size:1.4rem;line-height:1;padding:2px 10px!important}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:400;margin:0 0 12px}
+.opt input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.opt input[type=range]{width:55%;accent-color:var(--accent)}
+.opt select{width:55%;padding:6px 8px}
+.mini{background:transparent;color:var(--muted);border:1.5px solid var(--line)}
+.avs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.avs button{width:46px;height:46px;font-size:1.5rem;padding:0!important;border-radius:50%;background:transparent;border:2px solid var(--line)}
+.avs button[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.np{margin:0 0 8px;font-weight:600}
+.eq{display:flex;gap:3px;height:22px;align-items:flex-end;margin-bottom:10px}
+.eq b{width:5px;height:4px;background:var(--gold);border-radius:2px}
+.playing .eq b{animation:eq .7s ease-in-out infinite alternate}
+.eq b:nth-child(2){animation-delay:.15s!important}.eq b:nth-child(3){animation-delay:.3s!important}.eq b:nth-child(4){animation-delay:.45s!important}
+@keyframes eq{to{height:22px}}
+.ctl{display:flex;justify-content:center;gap:12px;margin-bottom:14px}
+.ctl button{background:var(--accent);color:var(--card);font-size:1.1rem;border-radius:50%;width:44px;height:44px;padding:0!important}
+.ctl .big{width:54px;height:54px;font-size:1.4rem;background:var(--red);color:#fff}
+.tl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.tl li{display:flex;gap:6px}
+.tl .t{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.tl .t small{font-weight:400;color:var(--muted)}
+.tl li.cur .t{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+body.calm::before,body.calm::after{display:none}
+body.calm .snow,body.calm .pop{display:none}
+@media(min-width:700px){
+  #f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+  #f>.row,#f>fieldset{grid-column:1/-1}
+}
+@media(max-width:699px){
+  main{padding:20px 12px 24px}
+  .card{padding:32px 24px 26px}
+  .row{grid-template-columns:1fr}
+  .top{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .identity{gap:10px}
+  .tools{justify-self:end}
+}
+@media(max-width:480px){
+  .form-actions{display:grid;grid-template-columns:1fr}
+  .form-actions button{width:100%;justify-content:center}
+}
+@media(max-width:540px){
+  .brand img{width:128px}
+  .owner{padding-left:9px}
+  .owner strong{font-size:.68rem}
+  .owner span{font-size:.65rem}
+  .owner .greet{font-size:.74rem}
+  .tools{gap:5px}
+  .ib{width:38px;height:38px;font-size:1.1rem}
+  .countdown{padding:10px 11px}
+  .countdown-title{font-size:.88rem}
+  .countdown-date{font-size:.65rem}
+  .countdown-time{gap:3px}
+  .countdown-unit{min-width:31px}
+  .countdown-unit b{font-size:1rem}
+  .countdown-unit small{font-size:.55rem}
+}
+@media(max-width:380px){
+  .card{padding:26px 15px 20px}
+  .brand img{width:112px}
+  .identity{gap:8px}
+  .subj{grid-template-columns:1fr}
+  .countdown{align-items:flex-start;flex-direction:column;gap:8px}
+}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+<header class="top">
+<div class="identity">
+<div class="brand">
+<img src="acleda-university-logo.png" alt="ACLEDA University logo">
+</div>
+<div class="owner"><strong>THEA LEANGSAN</strong><span>BBA 0011666 · <span data-i18n="ownerGender">Male</span></span><p class="greet" id="greet">Merry Christmas!</p></div>
+</div>
+<div class="tools">
+<button type="button" class="ib" id="b-lang" aria-label="Change language to Khmer" title="Change language to Khmer">&#127760;<span class="lang-code" id="lang-code">EN</span></button>
+<button type="button" class="ib" id="b-music" aria-label="Open music player" aria-expanded="false">&#127925;</button>
+<button type="button" class="ib" id="b-set" aria-label="Open settings" aria-expanded="false">&#9881;&#65039;</button>
+<button type="button" class="ib" id="b-prof" aria-label="Open profile" aria-expanded="false"><span id="avatar">&#127877;</span></button>
+</div>
+</header>
+<section class="countdown" aria-label="Christmas countdown">
+<div class="countdown-label"><span class="countdown-title" data-i18n="countdownTitle">Countdown to Christmas</span><small class="countdown-date" id="countdown-date"></small></div>
+<div class="countdown-time" id="countdown" aria-live="off"></div>
+</section>
+<div class="card">
+<div class="wire" aria-hidden="true"></div>
+<div class="lights" aria-hidden="true" id="lights"></div>
+<span class="star" aria-hidden="true">&#9733;</span>
+<p class="season-badge"><span class="season-icon" aria-hidden="true">&#127876;</span><span data-i18n="seasonBadge">Christmas edition</span><span class="season-icon" aria-hidden="true">&#127873;</span></p>
+<h1 data-i18n="registrationTitle">Student registration</h1>
+<p class="sub" data-i18n="registrationIntro">Fill in your details to enrol this winter term. Fields marked * are required.</p>
+<form id="f" novalidate>
+<div class="row">
+<div class="field">
+<label for="first"><span data-i18n="firstName">First name *</span> <span class="hint" data-i18n="nameHint">(4–10 letters)</span></label>
+<input type="text" id="first" name="first" autocomplete="given-name">
+<p class="msg" id="e-first"></p>
+</div>
+<div class="field">
+<label for="last"><span data-i18n="lastName">Last name *</span> <span class="hint" data-i18n="nameHint">(4–10 letters)</span></label>
+<input type="text" id="last" name="last" autocomplete="family-name">
+<p class="msg" id="e-last"></p>
+</div>
+</div>
+
+<div class="field">
+<label for="nick"><span data-i18n="nickname">Nick name</span> <span class="hint" data-i18n="optional">(optional)</span></label>
+<input type="text" id="nick" name="nick" maxlength="20">
+</div>
+
+<div class="field">
+<label for="gender" data-i18n="gender">Gender *</label>
+<select id="gender" name="gender">
+<option value="" selected disabled data-i18n="selectGender">Select gender</option>
+<option value="Male" data-i18n="male">Male</option>
+<option value="Female" data-i18n="female">Female</option>
+<option value="Other" data-i18n="other">Other</option>
+</select>
+<p class="msg" id="e-gender"></p>
+</div>
+
+<div class="field">
+<label for="email" data-i18n="email">Email *</label>
+<input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com">
+<p class="msg" id="e-email"></p>
+</div>
+
+<fieldset id="subjects">
+<legend><span data-i18n="subjects">Subjects *</span> <span class="hint" data-i18n="subjectsHint">(choose at least one)</span></legend>
+<div class="subj">
+<label><input type="checkbox" name="subject" value="Mathematics"> <span data-i18n="math">Mathematics</span></label>
+<label><input type="checkbox" name="subject" value="Physics"> <span data-i18n="physics">Physics</span></label>
+<label><input type="checkbox" name="subject" value="Chemistry"> <span data-i18n="chemistry">Chemistry</span></label>
+<label><input type="checkbox" name="subject" value="Biology"> <span data-i18n="biology">Biology</span></label>
+<label><input type="checkbox" name="subject" value="English"> <span data-i18n="english">English</span></label>
+<label><input type="checkbox" name="subject" value="Computer Science"> <span data-i18n="computerScience">Computer Science</span></label>
+</div>
+<p class="msg" id="e-subjects"></p>
+</fieldset>
+
+<div class="form-actions">
+<button type="submit" class="go" data-i18n="register">Register student</button>
+<button type="button" class="reset" id="reset" data-i18n="clear">Clear form</button>
+</div>
+</form>
+
+<div class="done" id="done" role="status" aria-live="polite">
+<h2 data-i18n="saved">Registration saved</h2>
+<dl id="summary"></dl>
+</div>
+</div>
+</main>
+
+
+<section class="panel" id="p-music" aria-label="Music player">
+<div class="ph"><h2 data-i18n="playlist">Christmas playlist</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
+<p class="np" id="np">Pick a song to play</p>
+<div class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+<div class="ctl">
+<button type="button" id="prev" aria-label="Previous song">&#9198;</button>
+<button type="button" id="pp" class="big" aria-label="Play">&#9654;</button>
+<button type="button" id="nxt" aria-label="Next song">&#9197;</button>
+</div>
+<label class="opt" for="vol">Volume <input type="range" id="vol" min="0" max="100" value="70"></label>
+<ul class="tl" id="tl"></ul>
+<p class="hint">Jingle Bells plays from a built-in melody. For the other two, add your own audio file; it stays on your device.</p>
+<input type="file" id="pick" accept="audio/*" hidden>
+</section>
+
+<section class="panel" id="p-set" aria-label="Settings">
+<div class="ph"><h2 data-i18n="settings">Settings</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
+<label class="opt" for="s-theme">Theme <select id="s-theme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label class="opt" for="s-snow">Falling snow <input type="checkbox" id="s-snow"></label>
+<label class="opt" for="s-amt">Snow amount <input type="range" id="s-amt" min="10" max="120"></label>
+<label class="opt" for="s-speed"><span data-i18n="snowSpeed">Snowfall speed</span> <input type="range" id="s-speed" min="1" max="5" step="1"></label>
+<label class="opt" for="s-snow-color"><span data-i18n="snowColor">Snow color</span> <select id="s-snow-color"><option value="white" data-i18n="white">White</option><option value="blue" data-i18n="blue">Ice blue</option><option value="gold" data-i18n="gold">Gold</option></select></label>
+<label class="opt" for="s-lights">Twinkling lights <input type="checkbox" id="s-lights"></label>
+<label class="opt" for="s-calm">Calm mode (no animation) <input type="checkbox" id="s-calm"></label>
+<label class="opt" for="s-size">Text size <select id="s-size"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
+<button type="button" class="mini" id="s-reset">Reset settings</button>
+</section>
+
+<section class="panel" id="p-prof" aria-label="Profile">
+<div class="ph"><h2 data-i18n="profile">Your profile</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
+<p class="np" data-i18n="chooseAvatar">Choose an avatar</p>
+<div class="avs" id="avs"></div>
+<div class="field"><label for="pname" data-i18n="displayName">Display name</label><input type="text" id="pname" maxlength="20" placeholder="Your name" autocomplete="nickname"></div>
+<p class="hint" data-i18n="savedOnDevice">Saved on this device only.</p>
+</section>
+
+<script>
+(function(){
+  var GENDERS=["Male","Female","Other"];
+  var NAME_RE=/^[A-Za-z]+$/;
+  var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var f=document.getElementById("f");
+  var $=function(id){return document.getElementById(id)};
+
+  function nameCheck(v,label){
+    v=v.trim();
+    if(!v) return label+" is required.";
+    if(v.length<4) return label+" must be at least 4 characters.";
+    if(v.length>10) return label+" must be at most 10 characters.";
+    if(!NAME_RE.test(v)) return label+" can contain letters only.";
+    return "";
+  }
+  var rules={
+    first:function(){return nameCheck($("first").value,"First name")},
+    last:function(){return nameCheck($("last").value,"Last name")},
+    gender:function(){
+      var v=$("gender").value;
+      if(!v) return "Select a gender from the list.";
+      if(GENDERS.indexOf(v)===-1) return "Choose one of the listed values.";
+      return "";
+    },
+    email:function(){
+      var v=$("email").value.trim();
+      if(!v) return "Email is required.";
+      if(!EMAIL_RE.test(v)) return "Enter a valid email, like name@example.com.";
+      return "";
+    },
+    subjects:function(){
+      return f.querySelectorAll('input[name=subject]:checked').length?"":"Select at least one subject.";
+    }
+  };
+
+  function show(key){
+    var err=rules[key](), box=$("e-"+key);
+    box.textContent=err;
+    var el=$(key);
+    if(el){
+      el.classList.toggle("invalid",!!err);el.classList.toggle("valid",!err);
+      if(err){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}
+    }
+    return !err;
+  }
+
+  ["first","last","email"].forEach(function(k){
+    $(k).addEventListener("blur",function(){show(k)});
+    $(k).addEventListener("input",function(){if($(k).classList.contains("invalid"))show(k)});
+  });
+  $("gender").addEventListener("change",function(){show("gender")});
+  $("subjects").addEventListener("change",function(){show("subjects")});
+
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var ok=true,firstBad=null;
+    Object.keys(rules).forEach(function(k){
+      if(!show(k)){ok=false;if(!firstBad)firstBad=k}
+    });
+    if(!ok){
+      var t=$(firstBad)||f.querySelector("input[name=subject]");
+      t.focus();
+      $("done").style.display="none";
+      return;
+    }
+    var subs=[].map.call(f.querySelectorAll("input[name=subject]:checked"),function(c){return c.value});
+    var data=[
+      ["First name",$("first").value.trim()],
+      ["Last name",$("last").value.trim()],
+      ["Nick name",$("nick").value.trim()||"—"],
+      ["Gender",$("gender").value],
+      ["Email",$("email").value.trim()],
+      ["Subjects",subs.join(", ")]
+    ];
+    var dl=$("summary");dl.innerHTML="";
+    data.forEach(function(r){
+      var dt=document.createElement("dt"),dd=document.createElement("dd");
+      dt.textContent=r[0];dd.textContent=r[1];dl.appendChild(dt);dl.appendChild(dd);
+    });
+    var d=$("done");
+    d.style.display="block";d.classList.remove("show");void d.offsetWidth;d.classList.add("show");
+    d.scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+
+  document.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(ev){
+      var r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement("span");
+      sp.className="ripple";
+      sp.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(ev.clientX-r.left-s/2)+"px;top:"+(ev.clientY-r.top-s/2)+"px";
+      b.appendChild(sp);
+      setTimeout(function(){sp.remove()},600);
+    });
+  });
+
+  function clearAll(){
+    f.reset();
+    document.querySelectorAll(".msg").forEach(function(m){m.textContent=""});
+    document.querySelectorAll(".invalid,.valid").forEach(function(x){x.classList.remove("invalid","valid")});
+    $("done").style.display="none";
+  }
+  $("reset").addEventListener("click",clearAll);
+})();
+</script>
+
+<script>
+(function(){
+  var cols=["#e0475a","#f0c24b","#5fd08f","#4cb8e0","#ff9a3c"],L=document.getElementById("lights");
+  for(var i=0;i<14;i++){var b=document.createElement("i");b.style.setProperty("--c",cols[i%cols.length]);b.style.setProperty("--d",(i*0.23)%1.6+"s");L.appendChild(b)}
+  var S=document.getElementById("snow"),n=matchMedia("(max-width:480px)").matches?28:50;
+  for(var j=0;j<n;j++){var s=document.createElement("span"),z=2+Math.random()*5;
+    s.style.cssText="--x:"+Math.random()*100+"%;--s:"+z+"px;--o:"+(0.4+Math.random()*0.5)+";--t:"+(7+Math.random()*9)+"s;--w:"+(2+Math.random()*3)+"s;--dl:-"+Math.random()*12+"s";
+    S.appendChild(s)}
+  document.getElementById("f").addEventListener("submit",function(){
+    setTimeout(function(){
+      var d=document.getElementById("done");if(d.style.display!=="block")return;
+      var r=d.getBoundingClientRect(),em=["\u2744\uFE0F","\u2B50","\uD83C\uDF84","\uD83C\uDF81","\uD83D\uDD14"];
+      for(var k=0;k<18;k++){var p=document.createElement("span"),a=Math.random()*6.28,m=80+Math.random()*140;
+        p.className="pop";p.textContent=em[k%em.length];
+        p.style.cssText="left:"+(r.left+r.width/2)+"px;top:"+(r.top+30)+"px;--dx:"+Math.cos(a)*m+"px;--dy:"+(Math.sin(a)*m-40)+"px";
+        document.body.appendChild(p);(function(q){setTimeout(function(){q.remove()},1300)})(p)}
+    },0)});
+})();
+</script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var DEF={theme:"auto",snow:true,amount:matchMedia("(max-width:480px)").matches?28:50,snowSpeed:3,snowColor:"white",lights:true,calm:false,size:"m",name:"",avatar:"\uD83C\uDF85"};
+  var S=Object.assign({},DEF);
+  try{var raw=localStorage.getItem("xmas-reg");if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+  if(S.language!=="km"&&S.language!=="en")S.language="en";
+  if(!/^[1-5]$/.test(String(S.snowSpeed)))S.snowSpeed=DEF.snowSpeed;
+  if(["white","blue","gold"].indexOf(S.snowColor)===-1)S.snowColor=DEF.snowColor;
+  var themeAnimationTimer;
+  function save(){try{localStorage.setItem("xmas-reg",JSON.stringify(S))}catch(e){}}
+  function animateThemeTransition(){
+    var body=document.body;
+    clearTimeout(themeAnimationTimer);
+    body.classList.remove("theme-transition");
+    void body.offsetWidth;
+    body.classList.add("theme-transition");
+    themeAnimationTimer=setTimeout(function(){body.classList.remove("theme-transition")},750);
+  }
+
+  var COPY={
+    en:{ownerGender:"Male",countdownTitle:"Countdown to Christmas",days:"days",hours:"hours",minutes:"mins",seconds:"secs",
+      greeting:"Merry Christmas!",greetingNamed:"Merry Christmas, {name}!",registrationTitle:"Student registration",
+      registrationIntro:"Fill in your details to enrol this winter term. Fields marked * are required.",
+      firstName:"First name *",lastName:"Last name *",nameHint:"(4–10 letters)",nickname:"Nick name",optional:"(optional)",
+      gender:"Gender *",selectGender:"Select gender",male:"Male",female:"Female",other:"Other",email:"Email *",
+      subjects:"Subjects *",subjectsHint:"(choose at least one)",math:"Mathematics",physics:"Physics",chemistry:"Chemistry",
+      biology:"Biology",english:"English",computerScience:"Computer Science",register:"Register student",clear:"Clear form",
+      saved:"Registration saved",seasonBadge:"Christmas edition",playlist:"Christmas playlist",settings:"Settings",profile:"Your profile",
+      chooseAvatar:"Choose an avatar",displayName:"Display name",savedOnDevice:"Saved on this device only.",
+      snowSpeed:"Snowfall speed",snowColor:"Snow color",white:"White",blue:"Ice blue",gold:"Gold"},
+    km:{ownerGender:"ប្រុស",countdownTitle:"រាប់ថយក្រោយដល់បុណ្យណូអែល",days:"ថ្ងៃ",hours:"ម៉ោង",minutes:"នាទី",seconds:"វិនាទី",
+      greeting:"រីករាយថ្ងៃបុណ្យណូអែល!",greetingNamed:"រីករាយថ្ងៃបុណ្យណូអែល {name}!",registrationTitle:"ការចុះឈ្មោះនិស្សិត",
+      registrationIntro:"សូមបំពេញព័ត៌មានដើម្បីចុះឈ្មោះចូលរៀនឆមាសរដូវរងា។ ចំណុច * គឺត្រូវបំពេញ។",
+      firstName:"នាមខ្លួន *",lastName:"នាមត្រកូល *",nameHint:"(៤–១០ អក្សរ)",nickname:"ឈ្មោះហៅក្រៅ",optional:"(មិនបាច់ក៏បាន)",
+      gender:"ភេទ *",selectGender:"ជ្រើសរើសភេទ",male:"ប្រុស",female:"ស្រី",other:"ផ្សេងៗ",email:"អ៊ីមែល *",
+      subjects:"មុខវិជ្ជា *",subjectsHint:"(ជ្រើសរើសយ៉ាងតិចមួយ)",math:"គណិតវិទ្យា",physics:"រូបវិទ្យា",chemistry:"គីមីវិទ្យា",
+      biology:"ជីវវិទ្យា",english:"ភាសាអង់គ្លេស",computerScience:"វិទ្យាសាស្ត្រកុំព្យូទ័រ",register:"ចុះឈ្មោះនិស្សិត",clear:"សម្អាតទម្រង់",
+      saved:"បានរក្សាទុកការចុះឈ្មោះ",seasonBadge:"រដូវកាលបុណ្យណូអែល",playlist:"បញ្ជីចម្រៀងបុណ្យណូអែល",settings:"ការកំណត់",profile:"ប្រវត្តិរូបរបស់អ្នក",
+      chooseAvatar:"ជ្រើសរើសរូបតំណាង",displayName:"ឈ្មោះបង្ហាញ",savedOnDevice:"រក្សាទុកតែលើឧបករណ៍នេះប៉ុណ្ណោះ។",
+      snowSpeed:"ល្បឿនព្រិលធ្លាក់",snowColor:"ពណ៌ព្រិល",white:"ស",blue:"ខៀវទឹកកក",gold:"មាស"}
+  };
+  function applyLanguage(){
+    var words=COPY[S.language];
+    document.documentElement.lang=S.language;
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var key=el.getAttribute("data-i18n");
+      if(words[key])el.textContent=words[key];
+    });
+    $("lang-code").textContent=S.language==="en"?"EN":"ខ្មែរ";
+    var next=S.language==="en"?"Khmer":"English";
+    $("b-lang").setAttribute("aria-label","Change language to "+next);
+    $("b-lang").title="Change language to "+next;
+    $("greet").textContent=S.name?words.greetingNamed.replace("{name}",S.name):words.greeting;
+    updateCountdown();
+  }
+  function updateCountdown(){
+    var now=new Date(),year=now.getFullYear(),target=new Date(year,11,25);
+    if(now>=target)target=new Date(year+1,11,25);
+    $("countdown-date").textContent=target.toLocaleDateString(S.language==="km"?"km-KH":"en-US",{month:"long",day:"numeric",year:"numeric"});
+    var left=Math.max(0,target.getTime()-now.getTime()),total=Math.floor(left/1000);
+    var values=[Math.floor(total/86400),Math.floor(total%86400/3600),Math.floor(total%3600/60),total%60];
+    var labels=COPY[S.language]||COPY.en,container=$("countdown");
+    container.textContent="";
+    [labels.days,labels.hours,labels.minutes,labels.seconds].forEach(function(label,i){
+      if(i){var sep=document.createElement("span");sep.className="countdown-sep";sep.textContent=":";container.appendChild(sep)}
+      var unit=document.createElement("span");unit.className="countdown-unit";
+      var value=document.createElement("b");value.textContent=String(values[i]).padStart(2,"0");
+      var caption=document.createElement("small");caption.textContent=label;
+      unit.appendChild(value);unit.appendChild(caption);container.appendChild(unit);
+    });
+  }
+
+  function flakes(){
+    var el=$("snow");el.innerHTML="";if(!S.snow)return;
+    var speed=1.6-S.snowSpeed*.2;
+    for(var j=0;j<S.amount;j++){var f=document.createElement("span"),z=2+Math.random()*5;
+      f.style.cssText="--x:"+Math.random()*100+"%;--s:"+z+"px;--o:"+(0.4+Math.random()*0.5)+";--t:"+((7+Math.random()*9)*speed)+"s;--w:"+((2+Math.random()*3)*speed)+"s;--dl:-"+Math.random()*12+"s";
+      el.appendChild(f)}
+  }
+  function applySnowColor(){
+    var colors={white:"#fff",blue:"#bde8ff",gold:"#f0c24b"};
+    document.documentElement.style.setProperty("--snow-color",colors[S.snowColor]||colors.white);
+  }
+  function apply(){
+    var r=document.documentElement;
+    if(S.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme);
+    document.body.style.fontSize={s:"14px",m:"16px",l:"18px"}[S.size]||"16px";
+    document.body.classList.toggle("calm",S.calm);
+    $("lights").style.display=$("lights").previousElementSibling.style.display=S.lights?"":"none";
+    $("avatar").textContent=S.avatar;
+    applyLanguage();
+    $("pname").value=S.name;
+    $("s-theme").value=S.theme;$("s-snow").checked=S.snow;$("s-amt").value=S.amount;
+    $("s-speed").value=S.snowSpeed;$("s-snow-color").value=S.snowColor;applySnowColor();
+    $("s-lights").checked=S.lights;$("s-calm").checked=S.calm;$("s-size").value=S.size;
+    [].forEach.call($("avs").children,function(b){b.setAttribute("aria-pressed",b.dataset.a===S.avatar)});
+    flakes();
+  }
+  ["\uD83C\uDF85","\uD83E\uDD36","\u26C4","\uD83E\uDD8C","\uD83E\uDDDD","\uD83C\uDF84"].forEach(function(a){
+    var b=document.createElement("button");b.type="button";b.textContent=a;b.dataset.a=a;b.setAttribute("aria-label","Avatar "+a);
+    b.onclick=function(){S.avatar=a;save();apply()};$("avs").appendChild(b)});
+  $("pname").addEventListener("input",function(){S.name=this.value.trim();save();var words=COPY[S.language];$("greet").textContent=S.name?words.greetingNamed.replace("{name}",S.name):words.greeting});
+  $("b-lang").addEventListener("click",function(){S.language=S.language==="en"?"km":"en";save();applyLanguage()});
+  $("s-theme").onchange=function(){animateThemeTransition();S.theme=this.value;save();apply()};
+  $("s-snow").onchange=function(){S.snow=this.checked;save();flakes()};
+  $("s-amt").oninput=function(){S.amount=+this.value;save();flakes()};
+  $("s-speed").oninput=function(){S.snowSpeed=+this.value;save();flakes()};
+  $("s-snow-color").onchange=function(){S.snowColor=this.value;save();applySnowColor()};
+  $("s-lights").onchange=function(){S.lights=this.checked;save();apply()};
+  $("s-calm").onchange=function(){S.calm=this.checked;save();apply()};
+  $("s-size").onchange=function(){S.size=this.value;save();apply()};
+  $("s-reset").onclick=function(){if(S.theme!==DEF.theme)animateThemeTransition();S=Object.assign({},DEF);save();apply()};
+
+  /* panels */
+  var map={"b-music":"p-music","b-set":"p-set","b-prof":"p-prof"};
+  function closeAll(){Object.keys(map).forEach(function(b){$(map[b]).classList.remove("open");$(b).setAttribute("aria-expanded","false")})}
+  Object.keys(map).forEach(function(b){$(b).addEventListener("click",function(e){
+    e.stopPropagation();var p=$(map[b]),was=p.classList.contains("open");closeAll();
+    if(!was){p.classList.add("open");$(b).setAttribute("aria-expanded","true")}})});
+  document.querySelectorAll("[data-close]").forEach(function(x){x.onclick=closeAll});
+  document.addEventListener("click",function(e){if(!e.target.closest(".panel"))closeAll()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll()});
+
+  /* music */
+  var MEL=[[329.63,1],[329.63,1],[329.63,2],[329.63,1],[329.63,1],[329.63,2],[329.63,1],[392,1],[261.63,1.5],[293.66,.5],[329.63,4],
+    [349.23,1],[349.23,1],[349.23,1.5],[349.23,.5],[349.23,1],[329.63,1],[329.63,1],[329.63,.5],[329.63,.5],[329.63,1],[293.66,1],[293.66,1],[329.63,1],[293.66,2],[392,2]];
+  var T=[{n:"Last Christmas",k:"file"},{n:"All I Want for Christmas Is You",k:"file"},{n:"Jingle Bells",k:"synth"}];
+  var cur=-1,playing=false,paused=false,vol=.7,audio=new Audio(),ctx=null,master=null,endAt=0,poll=null,pending=-1;
+
+  function ui(){
+    document.body.classList.toggle("playing",playing);
+    $("pp").innerHTML=playing?"&#9208;":"&#9654;";$("pp").setAttribute("aria-label",playing?"Pause":"Play");
+    $("np").textContent=cur<0?"Pick a song to play":(playing?"Now playing: ":"Ready: ")+T[cur].n;
+    var tl=$("tl");tl.innerHTML="";
+    T.forEach(function(t,i){
+      var li=document.createElement("li");if(i===cur)li.className="cur";
+      var b=document.createElement("button");b.type="button";b.className="t";
+      b.innerHTML="";var nm=document.createElement("span");nm.textContent=(i===cur&&playing?"\u266B ":"")+t.n;
+      var sm=document.createElement("small");sm.textContent=t.k==="synth"?"Built-in melody":(t.url?"Your file: "+t.fn:"Add your audio file to play");
+      b.appendChild(nm);b.appendChild(sm);b.onclick=function(){start(i)};li.appendChild(b);
+      if(t.k==="file"){var a=document.createElement("button");a.type="button";a.className="mini";a.textContent=t.url?"Change":"Add";
+        a.setAttribute("aria-label","Add audio file for "+t.n);a.onclick=function(){pending=i;$("pick").click()};li.appendChild(a)}
+      tl.appendChild(li)});
+  }
+  function halt(){
+    audio.pause();clearInterval(poll);
+    if(ctx){try{ctx.close()}catch(e){}ctx=null;master=null}
+    playing=false;paused=false;
+  }
+  function start(i){
+    var t=T[i];
+    if(t.k==="file"&&!t.url){pending=i;$("pick").click();return}
+    halt();cur=i;
+    if(t.k==="file"){audio.src=t.url;audio.volume=vol;audio.onended=function(){step(1)};audio.play().catch(function(){})}
+    else{
+      ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+      master=ctx.createGain();master.gain.value=vol*.5;master.connect(ctx.destination);
+      var tm=ctx.currentTime+.05,beat=.3;
+      MEL.forEach(function(m){
+        var d=m[1]*beat,g=ctx.createGain(),o=ctx.createOscillator(),o2=ctx.createOscillator(),g2=ctx.createGain();
+        o.type="triangle";o.frequency.value=m[0];o2.type="sine";o2.frequency.value=m[0]*2;g2.gain.value=.25;
+        o.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);
+        g.gain.setValueAtTime(0,tm);g.gain.linearRampToValueAtTime(1,tm+.02);g.gain.exponentialRampToValueAtTime(.001,tm+d*.95);
+        o.start(tm);o2.start(tm);o.stop(tm+d);o2.stop(tm+d);tm+=d});
+      endAt=tm+.3;
+      poll=setInterval(function(){if(ctx&&ctx.state==="running"&&ctx.currentTime>=endAt)step(1)},250);
+    }
+    playing=true;ui();
+  }
+  function step(d){
+    for(var k=1;k<=T.length;k++){
+      var i=((cur<0?0:cur)+d*k+T.length*3)%T.length;
+      if(T[i].k==="synth"||T[i].url){start(i);return}
+    }
+  }
+  $("pp").onclick=function(){
+    if(cur<0){start(2);return}
+    if(playing){
+      if(T[cur].k==="file")audio.pause();else if(ctx)ctx.suspend();
+      playing=false;paused=true;ui();
+    }else if(paused){
+      if(T[cur].k==="file")audio.play();else if(ctx)ctx.resume();
+      playing=true;paused=false;ui();
+    }else start(cur);
+  };
+  $("nxt").onclick=function(){step(1)};
+  $("prev").onclick=function(){step(-1)};
+  $("vol").oninput=function(){vol=this.value/100;audio.volume=vol;if(master)master.gain.value=vol*.5};
+  $("pick").onchange=function(){
+    var f=this.files[0];this.value="";if(!f||pending<0)return;
+    var t=T[pending];if(t.url)URL.revokeObjectURL(t.url);
+    t.url=URL.createObjectURL(f);t.fn=f.name.length>24?f.name.slice(0,21)+"…":f.name;
+    var i=pending;pending=-1;start(i);
+  };
+
+  apply();updateCountdown();setInterval(updateCountdown,1000);ui();
+})();
+</script>
+</body>
+</html>
